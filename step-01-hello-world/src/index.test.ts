@@ -1,4 +1,3 @@
-
 import { SELF } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
 
@@ -6,7 +5,7 @@ async function callGreet(name: string) {
   const response = await SELF.fetch("http://localhost/mcp", {
     method: "POST",
     headers: {
-      "Host": "localhost",
+      Host: "localhost",
       "Content-Type": "application/json",
       Accept: "application/json, text/event-stream",
       "MCP-Protocol-Version": "2026-07-28",
@@ -20,6 +19,14 @@ async function callGreet(name: string) {
       params: {
         name: "greet",
         arguments: { name },
+        _meta: {
+          "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+          "io.modelcontextprotocol/clientInfo": {
+            name: "Step01 Test",
+            version: "1.0.0",
+          },
+          "io.modelcontextprotocol/clientCapabilities": {},
+        },
       },
     }),
   });
