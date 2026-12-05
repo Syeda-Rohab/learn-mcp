@@ -31,4 +31,11 @@ https://learn-mcp-step-01.syeda-rohab.workers.dev/mcp
 ## Deployment
 - Deployed successfully to Cloudflare Workers.
 - Deployment URL:
-  https://learn-mcp-step-01.syeda-rohab.workers.dev
+  https://learn-mcp-step-01.syeda-rohab.workers.dev##
+  
+## Client Testing Notes
+- MCP Inspector connection and both tools were tested successfully.
+- Claude Desktop testing was not performed because the desktop application caused performance issues on this laptop.
+- ChatGPT client testing was not performed because the MCP server connection option was unavailable in the account interface.
+- Server deployment and automated tests were completed successfully.
+
