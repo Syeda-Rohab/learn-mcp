@@ -8,6 +8,9 @@ async function callGreet(name: string) {
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json, text/event-stream",
+      "MCP-Protocol-Version": "2026-07-28",
+      "Mcp-Method": "tools/call",
+      "Mcp-Name": "greet",
     },
     body: JSON.stringify({
       jsonrpc: "2.0",
@@ -20,9 +23,8 @@ async function callGreet(name: string) {
     }),
   });
 
-  expect(response.ok).toBe(true);
-
   const result = await response.text();
+  expect(response.ok, `HTTP ${response.status}: ${result}`).toBe(true);
   expect(result).toContain(`Hello, ${name}!`);
 }
 
