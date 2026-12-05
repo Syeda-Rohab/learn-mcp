@@ -1,0 +1,29 @@
+name: Step 02 Tests
+
+on:
+  push:
+    paths:
+      - "step-02-tool-design/**"
+      - ".github/workflows/step-02-tests.yml"
+  pull_request:
+    paths:
+      - "step-02-tool-design/**"
+      - ".github/workflows/step-02-tests.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-02-tool-design
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm ci
+      - name: Run tests
+        run: npm test
