@@ -33,6 +33,12 @@ export const auth = betterAuth({
   loginPage: "/sign-in",
   consentPage: "/consent",
   resource: "https://learn-mcp-step-04.syeda-rohab.workers.dev/mcp",
+  resources: [
+  "https://learn-mcp-step-04.syeda-rohab.workers.dev/mcp",
+],
+clientRegistrationDefaultResources: [
+  "https://learn-mcp-step-04.syeda-rohab.workers.dev/mcp",
+],
   allowDynamicClientRegistration: true,
   allowUnauthenticatedClientRegistration: true,
   clientRegistrationDefaultApplicationType: "infer",

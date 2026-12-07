@@ -113,7 +113,7 @@ function createServer() {
       description:
         "Get complete details of a customer note by its ID.",
       inputSchema: {
-        id: z.string().uuid(),
+        id: z.string().uuid().describe("Exact note ID. Confirm deletion before deleting."),
       },
       outputSchema: {
         note: z.object(noteSchema),
@@ -210,7 +210,7 @@ function createServer() {
       description:
         "Delete one customer note using its exact ID.",
       inputSchema: {
-        id: z.string().uuid(),
+        id: z.string().uuid().describe("Exact note ID. Confirm deletion before deleting."),
       },
       outputSchema: {
         id: z.string(),
