@@ -1,4 +1,3 @@
-
 import { env } from "cloudflare:workers";
 import { betterAuth } from "better-auth";
 import { jwt, organization } from "better-auth/plugins";
