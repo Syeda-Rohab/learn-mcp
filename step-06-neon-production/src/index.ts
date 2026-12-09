@@ -354,7 +354,7 @@ function createServer({ authInfo }: { authInfo?: { extra?: Record<string, unknow
 
 
 const handler = createMcpHandler(createServer, {
-  legacy: "reject",
+  legacy: "stateless",
 });
 
 const protectedHandler = requireMcpAuth(
@@ -362,7 +362,7 @@ const protectedHandler = requireMcpAuth(
   (request, claims) =>
     handler.fetch(request, {
       authInfo: {
-        token: "",
+        token: request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "",
         clientId: String(claims.client_id ?? ""),
         scopes: String(claims.scope ?? "").split(" ").filter(Boolean),
         extra: { userId: claims.sub },
