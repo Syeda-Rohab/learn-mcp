@@ -1,0 +1,66 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-14",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-10",
+  "ai": {
+    "binding": "AI",
+    "remote": true
+  },
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      "id": "84fa68ee7c4a4465bdc3bc03f8e21ddb"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "learn_mcp_step_14_auth",
+      "database_name": "learn-mcp-step-14-auth",
+      "database_id": "ef893e07-7372-4903-887e-450fa246e6db",
+      "remote": true
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "USER_STATE",
+        "class_name": "UserState"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["UserState"]
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "ORDER_IMPORTS_QUEUE",
+        "queue": "learn-mcp-step-14-order-imports"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "learn-mcp-step-14-order-imports",
+        "max_batch_size": 10,
+        "max_retries": 3,
+        "dead_letter_queue": "learn-mcp-step-14-order-imports-dlq"
+      },
+      {
+        "queue": "learn-mcp-step-14-order-imports-dlq",
+        "max_batch_size": 10,
+        "max_retries": 1
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "name": "learn-mcp-step-14-generate-sales-report",
+      "binding": "GENERATE_SALES_REPORT",
+      "class_name": "GenerateSalesReportWorkflow"
+    }
+  ]
+}
