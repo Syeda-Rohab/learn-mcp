@@ -1,0 +1,38 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-11",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-10",
+  "ai": {
+    "binding": "AI",
+    "remote": true
+  },
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      "id": "64cc040c444046ac8b24dcc74e210ba5"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "learn_mcp_step_11_auth",
+      "database_name": "learn-mcp-step-11-auth",
+      "database_id": "102b22f4-b6f7-4d25-82ac-ee0d716c50ff",
+      "remote": true
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "USER_STATE",
+        "class_name": "UserState"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["UserState"]
+    }
+  ]
+}
