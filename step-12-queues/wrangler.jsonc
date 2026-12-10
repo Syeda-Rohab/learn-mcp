@@ -1,0 +1,59 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-12",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-10",
+  "ai": {
+    "binding": "AI",
+    "remote": true
+  },
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      "id": "adaf7eb28347498caa4890a63f90a39a"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "learn_mcp_step_12_auth",
+      "database_name": "learn-mcp-step-12-auth",
+      "database_id": "7de879b0-c46a-4470-be3a-759ff6f05a81",
+      "remote": true
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "USER_STATE",
+        "class_name": "UserState"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["UserState"]
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "ORDER_IMPORTS_QUEUE",
+        "queue": "learn-mcp-step-12-order-imports"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "learn-mcp-step-12-order-imports",
+        "max_batch_size": 10,
+        "max_retries": 3,
+        "dead_letter_queue": "learn-mcp-step-12-order-imports-dlq"
+      },
+      {
+        "queue": "learn-mcp-step-12-order-imports-dlq",
+        "max_batch_size": 10,
+        "max_retries": 1
+      }
+    ]
+  }
+}
