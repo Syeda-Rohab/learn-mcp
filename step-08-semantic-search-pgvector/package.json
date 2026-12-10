@@ -1,0 +1,36 @@
+{
+  "name": "learn-mcp-step-08",
+  "private": true,
+  "dependencies": {
+    "@better-auth/cimd": "^1.7.29",
+    "@better-auth/mcp": "^1.7.29",
+    "@modelcontextprotocol/server": "^2.4.0",
+    "agents": "^0.34.1",
+    "better-auth": "^1.7.29",
+    "pg": "^8.16.3",
+    "zod": "4.2.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.10.3",
+    "@cloudflare/workers-types": "^5.20261201.1",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.124.0"
+  },
+  "overrides": {
+    "ws": "8.23.0"
+  },
+  "scripts": {
+    "typecheck": "wrangler types --include-runtime=false && tsc",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "vitest run",
+    "test:tenancy": "vitest run --config vitest.tenancy.config.mts",
+    "migrate:tenants": "node scripts/migrate-tenants.cjs",
+    "embed": "node scripts/embed.cjs",
+    "eval:retrieval": "node scripts/eval-retrieval.cjs",
+    "explain:search": "node scripts/explain-search.cjs"
+  }
+}

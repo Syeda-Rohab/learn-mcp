@@ -1,0 +1,44 @@
+name: Step 08 Semantic Search & Retrieval CI
+
+on:
+  push:
+    paths:
+      - "step-08-semantic-search-pgvector/**"
+      - ".github/workflows/step-08-tests.yml"
+  pull_request:
+    paths:
+      - "step-08-semantic-search-pgvector/**"
+      - ".github/workflows/step-08-tests.yml"
+
+jobs:
+  test-and-eval:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: step-08-semantic-search-pgvector
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Run unit & cross-tenant tests
+        env:
+          USE_TEST_EMBEDDER: "1"
+        run: npm run test:tenancy
+
+      - name: Run retrieval eval gate
+        env:
+          USE_TEST_EMBEDDER: "1"
+        run: npm run eval:retrieval
