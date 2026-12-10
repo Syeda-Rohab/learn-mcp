@@ -1,0 +1,134 @@
+import { Client } from "pg";
+import { env } from "cloudflare:workers";
+import {
+  TenantAccessError,
+  tenantKey,
+  type TenantContext,
+  type TenantDbBinding,
+  type TenantTier,
+} from "./tenant";
+
+export interface HyperdriveBindings {
+  HYPERDRIVE: Hyperdrive;
+  HYPERDRIVE_ENTERPRISE?: Hyperdrive;
+}
+
+export interface TenantTierResolution {
+  tier: TenantTier;
+  dbBinding: TenantDbBinding;
+}
+
+export function resolveHyperdriveConnectionString(
+  ctx: Pick<TenantContext, "tier" | "dbBinding">,
+  bindings: HyperdriveBindings = env as unknown as HyperdriveBindings,
+): string {
+  if (ctx.tier === "enterprise" || ctx.dbBinding === "HYPERDRIVE_ENTERPRISE") {
+    const enterpriseConn = bindings.HYPERDRIVE_ENTERPRISE?.connectionString;
+    if (!enterpriseConn) {
+      throw new TenantAccessError(
+        "Enterprise tenant database binding (HYPERDRIVE_ENTERPRISE) is not configured.",
+        503,
+      );
+    }
+    return enterpriseConn;
+  }
+
+  const sharedConn = bindings.HYPERDRIVE?.connectionString;
+  if (!sharedConn) {
+    throw new TenantAccessError(
+      "Shared tenant database binding (HYPERDRIVE) is not configured.",
+      503,
+    );
+  }
+  return sharedConn;
+}
+
+/**
+ * Resolves a tenant's isolation tier from KV cache or `public.tenants` on the shared database,
+ * defaulting to `{ tier: "shared", dbBinding: "HYPERDRIVE" }`.
+ */
+export async function resolveTenantTier(
+  orgId: string,
+  deps: {
+    kv: KVNamespace;
+    sharedHyperdrive: Hyperdrive;
+  },
+): Promise<TenantTierResolution> {
+  const cacheKey = tenantKey({ orgId }, "tier");
+  const cached = await deps.kv.get<TenantTierResolution>(cacheKey, "json");
+  if (cached && (cached.tier === "shared" || cached.tier === "enterprise")) {
+    return cached;
+  }
+
+  const db = new Client({ connectionString: deps.sharedHyperdrive.connectionString });
+  let resolved: TenantTierResolution = { tier: "shared", dbBinding: "HYPERDRIVE" };
+
+  try {
+    await db.connect();
+    await db.query("BEGIN");
+    await db.query("SELECT set_config('app.current_org_id', $1, true)", [orgId]);
+    const res = await db.query<{ tier: string; db_binding: string }>(
+      "SELECT tier, db_binding FROM public.tenants WHERE org_id = $1 LIMIT 1",
+      [orgId],
+    );
+    await db.query("COMMIT");
+
+    const row = res.rows[0];
+    if (row?.tier === "enterprise" && row?.db_binding === "HYPERDRIVE_ENTERPRISE") {
+      resolved = { tier: "enterprise", dbBinding: "HYPERDRIVE_ENTERPRISE" };
+    }
+  } catch {
+    await db.query("ROLLBACK").catch(() => {});
+  } finally {
+    await db.end().catch(() => {});
+  }
+
+  await deps.kv.put(cacheKey, JSON.stringify(resolved), { expirationTtl: 60 });
+  return resolved;
+}
+
+/**
+ * Routes a tenant query to the shared or dedicated Hyperdrive pool and sets
+ * `app.current_org_id` locally for a single transaction so pooled connections never leak.
+ */
+export async function withTenantDb<T>(
+  ctx: TenantContext,
+  work: (db: Client) => Promise<T>,
+  bindings?: HyperdriveBindings,
+): Promise<T> {
+  const connectionString = resolveHyperdriveConnectionString(ctx, bindings);
+  const db = new Client({ connectionString });
+
+  try {
+    await db.connect();
+    await db.query("BEGIN");
+    await db.query(
+      "SELECT set_config('app.current_org_id', $1, true)",
+      [ctx.orgId],
+    );
+    const result = await work(db);
+    await db.query("COMMIT");
+    return result;
+  } catch (error) {
+    await db.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    await db.end();
+  }
+}
+
+export async function queryTenant<T>(
+  ctx: TenantContext,
+  sql: string,
+  values: unknown[] = [],
+  bindings?: HyperdriveBindings,
+): Promise<T[]> {
+  return withTenantDb(
+    ctx,
+    async (db) => {
+      const result = await db.query(sql, values);
+      return result.rows as T[];
+    },
+    bindings,
+  );
+}
