@@ -15,13 +15,14 @@ export default defineConfig({
       },
       miniflare: {
         bindings: {
-          BETTER_AUTH_SECRET: "vitest-local-secret-placeholder",
+          BETTER_AUTH_SECRET: "vitest-local-secret-placeholder-32chars",
+          REQUEST_STATE_HMAC_SECRET: "vitest-hmac-secret-placeholder-32chars",
           USE_TEST_EMBEDDER: "1",
         },
       },
     }),
   ],
   test: {
-    include: ["src/**/*.test.ts", "test/tenancy/**/*.test.ts"],
+    include: ["test/runtime/**/*.test.ts"],
   },
 });
