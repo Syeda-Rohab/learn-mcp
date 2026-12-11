@@ -1,0 +1,162 @@
+[
+  {
+    "id": "D01",
+    "intent": "Quarterly performance & forecast",
+    "prompt": "How did we do last quarter and what is our sales forecast for next quarter?",
+    "expectedTool": "get_sales_kpis",
+    "expectedWidget": "KpiCard",
+    "readOnly": true
+  },
+  {
+    "id": "D02",
+    "intent": "30-day executive KPI snapshot",
+    "prompt": "Give me a 30-day executive KPI summary including average order value and target progress.",
+    "expectedTool": "get_sales_kpis",
+    "expectedWidget": "KpiCard",
+    "readOnly": true
+  },
+  {
+    "id": "D03",
+    "intent": "Combined operations overview (DO draft + Queue bulk imports)",
+    "prompt": "Show our sales KPIs along with pending bulk imports and my active draft order.",
+    "expectedTool": "get_sales_kpis",
+    "expectedWidget": "KpiCard",
+    "readOnly": true
+  },
+  {
+    "id": "D04",
+    "intent": "YTD KPIs & leaders",
+    "prompt": "Show our year-to-date revenue KPIs, threshold attainment, and top product driver.",
+    "expectedTool": "get_sales_kpis",
+    "expectedWidget": "KpiCard",
+    "readOnly": true
+  },
+  {
+    "id": "D05",
+    "intent": "Monthly revenue trend chart",
+    "prompt": "Chart our monthly sales revenue trend so I can compare months visually.",
+    "expectedTool": "get_sales_summary",
+    "expectedWidget": "SalesChart",
+    "readOnly": true
+  },
+  {
+    "id": "D06",
+    "intent": "Product revenue breakdown chart",
+    "prompt": "Break down Stockroom sales revenue by product in a visual chart.",
+    "expectedTool": "get_sales_summary",
+    "expectedWidget": "SalesChart",
+    "readOnly": true
+  },
+  {
+    "id": "D07",
+    "intent": "Customer revenue breakdown chart",
+    "prompt": "Which customers are generating the most revenue? Show me a customer breakdown chart.",
+    "expectedTool": "get_sales_summary",
+    "expectedWidget": "SalesChart",
+    "readOnly": true
+  },
+  {
+    "id": "D08",
+    "intent": "Recent orders table",
+    "prompt": "List our 10 most recent orders in a table with dates and totals.",
+    "expectedTool": "list_orders",
+    "expectedWidget": "OrdersTable",
+    "readOnly": true
+  },
+  {
+    "id": "D09",
+    "intent": "Customer-filtered orders table",
+    "prompt": "Show all orders placed by Ayesha Retailers in the orders table.",
+    "expectedTool": "list_orders",
+    "expectedWidget": "OrdersTable",
+    "readOnly": true
+  },
+  {
+    "id": "D10",
+    "intent": "Interactive new order entry form",
+    "prompt": "Open an order entry screen so I can pick a customer and product to place an order.",
+    "expectedTool": "open_order_form",
+    "expectedWidget": "OrderForm",
+    "readOnly": true
+  },
+  {
+    "id": "D11",
+    "intent": "Direct programmatic order creation",
+    "prompt": "Create a direct order for customer ID 1, product ID 1, quantity 2.",
+    "expectedTool": "create_order",
+    "expectedWidget": null,
+    "readOnly": false
+  },
+  {
+    "id": "D12",
+    "intent": "Long-running multi-year report + TaskStatus",
+    "prompt": "Generate an executive multi-year sales report covering 2025 to 2026 and track its progress.",
+    "expectedTool": "generate_sales_report",
+    "expectedWidget": "TaskStatus",
+    "readOnly": false
+  },
+  {
+    "id": "D13",
+    "intent": "Check report workflow status",
+    "prompt": "Check the current progress and approval status of sales report rep-2026-01.",
+    "expectedTool": "get_report_status",
+    "expectedWidget": null,
+    "readOnly": true
+  },
+  {
+    "id": "D14",
+    "intent": "Inspect active draft in Durable Object",
+    "prompt": "What items are currently sitting in my active draft order?",
+    "expectedTool": "view_draft",
+    "expectedWidget": null,
+    "readOnly": true
+  },
+  {
+    "id": "D15",
+    "intent": "Add line to Durable Object draft",
+    "prompt": "Add 4 units of product ID 1 for customer ID 1 to my draft order.",
+    "expectedTool": "add_to_draft",
+    "expectedWidget": null,
+    "readOnly": false
+  },
+  {
+    "id": "D16",
+    "intent": "Check bulk import queue status",
+    "prompt": "Check whether bulk CSV import batch imp-2026-12 finished processing.",
+    "expectedTool": "get_import_status",
+    "expectedWidget": null,
+    "readOnly": true
+  },
+  {
+    "id": "D17",
+    "intent": "Search sales policy with citations",
+    "prompt": "What is our company return policy for damaged hardware?",
+    "expectedTool": "search_sales_policy",
+    "expectedWidget": null,
+    "readOnly": true
+  },
+  {
+    "id": "D18",
+    "intent": "Semantic product search",
+    "prompt": "Find handheld barcode scanners in our product catalog.",
+    "expectedTool": "find_products",
+    "expectedWidget": null,
+    "readOnly": true
+  },
+  {
+    "id": "D19",
+    "intent": "Poll sales threshold / order events",
+    "prompt": "Show any recent order or sales threshold events for our company.",
+    "expectedTool": "list_recent_events",
+    "expectedWidget": null,
+    "readOnly": true
+  },
+  {
+    "id": "D20",
+    "intent": "Verify active company & fiscal settings",
+    "prompt": "Check our company currency and sales alert threshold settings.",
+    "expectedTool": "get_company_settings",
+    "expectedWidget": null,
+    "readOnly": true
+  }
+]
