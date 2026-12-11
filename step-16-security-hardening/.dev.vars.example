@@ -1,0 +1,7 @@
+BETTER_AUTH_SECRET=replace-with-a-local-secret
+REQUEST_STATE_HMAC_SECRET=replace-with-a-32-byte-hmac-secret
+# Comma-separated tenant database URLs used ONLY by migration/embed/eval scripts (never committed):
+# TENANT_DATABASE_URLS=shared=postgresql://owner:password@host/neondb,enterprise=postgresql://owner:password@enterprise-host/neondb_enterprise
+# Cloudflare Workers AI credentials for scripts/embed.cjs and npm run eval:retrieval --real (never named CLOUDFLARE_API_TOKEN):
+# WORKERS_AI_API_TOKEN=replace-with-workers-ai-token
+# CLOUDFLARE_ACCOUNT_ID=replace-with-account-id
