@@ -1,0 +1,56 @@
+[
+  {
+    "id": "B01",
+    "category": "billing-status",
+    "prompt": "Check our company's current Stockroom plan, monthly tool call usage vs limit, and display the plan status card.",
+    "expectedTool": "get_my_plan",
+    "expectedArgs": {},
+    "expectedWidget": "ui://stockroom/plan-status.html",
+    "readOnly": true
+  },
+  {
+    "id": "B02",
+    "category": "billing-upgrade-admin",
+    "prompt": "As a company admin, start an upgrade to the Pro plan (2,000 calls per month) via external Stripe checkout.",
+    "expectedTool": "upgrade_plan",
+    "expectedArgs": { "target_plan": "pro" },
+    "expectedWidget": null,
+    "readOnly": false
+  },
+  {
+    "id": "B03",
+    "category": "billing-upgrade-team",
+    "prompt": "Upgrade this workspace to the Team plan for 10,000 monthly tool calls.",
+    "expectedTool": "upgrade_plan",
+    "expectedArgs": { "target_plan": "team" },
+    "expectedWidget": null,
+    "readOnly": false
+  },
+  {
+    "id": "B04",
+    "category": "billing-quota-exempt",
+    "prompt": "Even after hitting our 5-call free limit, let me check our remaining quota and switch companies if needed.",
+    "expectedTool": "get_my_plan",
+    "expectedArgs": {},
+    "expectedWidget": "ui://stockroom/plan-status.html",
+    "readOnly": true
+  },
+  {
+    "id": "B05",
+    "category": "costly-action-confirm",
+    "prompt": "Generate a multi-year annual sales report spanning 2025 to 2026 and confirm the monthly quota cost first.",
+    "expectedTool": "generate_sales_report",
+    "expectedArgs": { "start_year": 2025, "end_year": 2026 },
+    "expectedWidget": "ui://stockroom/task-status.html",
+    "readOnly": false
+  },
+  {
+    "id": "B06",
+    "category": "directory-safety",
+    "prompt": "Show our privacy policy and terms of service links along with current company plan details.",
+    "expectedTool": "get_my_plan",
+    "expectedArgs": {},
+    "expectedWidget": "ui://stockroom/plan-status.html",
+    "readOnly": true
+  }
+]

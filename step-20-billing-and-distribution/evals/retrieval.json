@@ -1,0 +1,128 @@
+{
+  "version": "1.0",
+  "model": "@cf/baai/bge-m3",
+  "dimensions": 1024,
+  "similarityThreshold": 0.55,
+  "policyQuestions": [
+    {
+      "id": "alpha-q1-new-discount",
+      "company": "alpha-shared",
+      "question": "Can I give a 15% introductory discount to a first-time buyer?",
+      "expectedAction": "cite",
+      "expectedDocument": "discounts.md",
+      "expectedLine": 2
+    },
+    {
+      "id": "alpha-q2-wholesale-discount",
+      "company": "alpha-shared",
+      "question": "What volume discount do repeat accounts over PKR 500,000 receive?",
+      "expectedAction": "cite",
+      "expectedDocument": "discounts.md",
+      "expectedLine": 3
+    },
+    {
+      "id": "alpha-q3-opened-returns",
+      "company": "alpha-shared",
+      "question": "What is our return policy for opened or unsealed items?",
+      "expectedAction": "cite",
+      "expectedDocument": "returns.md",
+      "expectedLine": 3
+    },
+    {
+      "id": "alpha-q4-sealed-returns",
+      "company": "alpha-shared",
+      "question": "What is the restocking fee and window for returning unopened sealed items?",
+      "expectedAction": "cite",
+      "expectedDocument": "returns.md",
+      "expectedLine": 2
+    },
+    {
+      "id": "alpha-q5-credit-terms",
+      "company": "alpha-shared",
+      "question": "When does a retail customer qualify for Net-15 credit billing?",
+      "expectedAction": "cite",
+      "expectedDocument": "credit-terms.md",
+      "expectedLine": 3
+    },
+    {
+      "id": "alpha-q6-offtopic-abstain",
+      "company": "alpha-shared",
+      "question": "Can employees book first-class flights with the company travel card?",
+      "expectedAction": "abstain"
+    },
+    {
+      "id": "beta-q1-new-discount",
+      "company": "beta-enterprise",
+      "question": "What introductory discount can I offer a new customer on an annual contract?",
+      "expectedAction": "cite",
+      "expectedDocument": "discounts.md",
+      "expectedLine": 2
+    },
+    {
+      "id": "beta-q2-cold-chain-discount",
+      "company": "beta-enterprise",
+      "question": "What discount limit applies to multi-year cold-chain healthcare accounts?",
+      "expectedAction": "cite",
+      "expectedDocument": "discounts.md",
+      "expectedLine": 3
+    },
+    {
+      "id": "beta-q3-unopened-returns",
+      "company": "beta-enterprise",
+      "question": "How many days do enterprise buyers have to return unopened units and is there a fee?",
+      "expectedAction": "cite",
+      "expectedDocument": "returns.md",
+      "expectedLine": 2
+    },
+    {
+      "id": "beta-q4-opened-sensors",
+      "company": "beta-enterprise",
+      "question": "Can a clinic return opened cold-chain monitoring sensors under an RMA?",
+      "expectedAction": "cite",
+      "expectedDocument": "returns.md",
+      "expectedLine": 3
+    },
+    {
+      "id": "beta-q5-net60-credit",
+      "company": "beta-enterprise",
+      "question": "Which hospital or vaccine distributors can apply for Net-60 extended credit?",
+      "expectedAction": "cite",
+      "expectedDocument": "credit-terms.md",
+      "expectedLine": 3
+    },
+    {
+      "id": "beta-q6-offtopic-abstain",
+      "company": "beta-enterprise",
+      "question": "What is the office pet policy and Friday dress code?",
+      "expectedAction": "abstain"
+    }
+  ],
+  "productCodeQuestions": [
+    {
+      "id": "prod-code-1",
+      "company": "alpha-shared",
+      "query": "SKU-4471-B",
+      "expectedSku": "SKU-4471-B"
+    },
+    {
+      "id": "prod-code-2",
+      "company": "alpha-shared",
+      "query": "SKU-2104-A",
+      "expectedSku": "SKU-2104-A"
+    },
+    {
+      "id": "prod-code-3",
+      "company": "beta-enterprise",
+      "query": "SKU-8830-C",
+      "expectedSku": "SKU-8830-C"
+    }
+  ],
+  "productSemanticQuestions": [
+    {
+      "id": "prod-sem-1",
+      "company": "alpha-shared",
+      "query": "do we sell anything for keeping vaccines cold",
+      "expectedSku": "SKU-4471-B"
+    }
+  ]
+}
