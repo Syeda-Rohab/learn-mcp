@@ -1,0 +1,97 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-17",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-11",
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-17.syedarohaba.workers.dev"
+  },
+  "ai": {
+    "binding": "AI",
+    "remote": true
+  },
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      "id": "1e34f274dfa543669f933f8098431f00"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "learn_mcp_step_17_auth",
+      "database_name": "learn-mcp-step-17-auth",
+      "database_id": "91c5daa3-b8c6-4d31-96da-bda62274f1d2",
+      "remote": true
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "USER_STATE",
+        "class_name": "UserState"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "UserState"
+      ]
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "ORDER_IMPORTS_QUEUE",
+        "queue": "learn-mcp-step-17-order-imports"
+      },
+      {
+        "binding": "EVENTS_QUEUE",
+        "queue": "learn-mcp-step-17-events"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "learn-mcp-step-17-order-imports",
+        "max_batch_size": 10,
+        "max_retries": 3,
+        "dead_letter_queue": "learn-mcp-step-17-order-imports-dlq"
+      },
+      {
+        "queue": "learn-mcp-step-17-order-imports-dlq",
+        "max_batch_size": 10,
+        "max_retries": 1
+      },
+      {
+        "queue": "learn-mcp-step-17-events",
+        "max_batch_size": 10,
+        "max_retries": 3,
+        "dead_letter_queue": "learn-mcp-step-17-events-dlq"
+      },
+      {
+        "queue": "learn-mcp-step-17-events-dlq",
+        "max_batch_size": 10,
+        "max_retries": 1
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "name": "learn-mcp-step-17-generate-sales-report",
+      "binding": "GENERATE_SALES_REPORT",
+      "class_name": "GenerateSalesReportWorkflow"
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    }
+  }
+}
