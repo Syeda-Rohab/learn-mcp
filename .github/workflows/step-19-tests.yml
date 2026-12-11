@@ -1,0 +1,57 @@
+name: Step 19 Generative UI Dashboard CI
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "step-19-generative-ui-dashboard/**"
+      - ".github/workflows/step-19-tests.yml"
+  pull_request:
+    paths:
+      - "step-19-generative-ui-dashboard/**"
+      - ".github/workflows/step-19-tests.yml"
+
+jobs:
+  verify-step-19:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: step-19-generative-ui-dashboard
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Architecture boundary check
+        run: npm run check:arch
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run unit, integration, security & cross-tenant + dashboard KPI tests
+        env:
+          USE_TEST_EMBEDDER: "1"
+        run: npm run test:tenancy
+
+      - name: Run Workers runtime tests (Miniflare / workerd on Linux)
+        env:
+          USE_TEST_EMBEDDER: "1"
+        run: npm test -- --no-file-parallelism
+
+      - name: Validate baseline eval prompts
+        run: npm run evals
+
+      - name: Validate Step 19 dashboard eval prompts
+        run: npm run eval:dashboard
+
+      - name: Wrangler deploy bundle dry-run
+        run: npx wrangler deploy --dry-run --outdir dist
