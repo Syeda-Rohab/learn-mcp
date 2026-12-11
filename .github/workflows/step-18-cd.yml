@@ -1,0 +1,166 @@
+name: Step 18 CI/CD (Test, Staging, Eval Gate & Production Approval)
+
+on:
+  workflow_dispatch:
+    inputs:
+      rollback_production:
+        description: "Set true to roll back production to the previous Cloudflare deployment"
+        required: false
+        default: "false"
+        type: boolean
+  push:
+    paths:
+      - "step-18-deploy-and-test/**"
+      - ".github/workflows/step-18-cd.yml"
+  pull_request:
+    paths:
+      - "step-18-deploy-and-test/**"
+      - ".github/workflows/step-18-cd.yml"
+
+jobs:
+  test:
+    name: Test, Architecture, Evals & Env Dry-Run
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Architecture boundary check
+        run: bash scripts/check-architecture.sh
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run unit, integration, security & cross-tenant + env isolation tests
+        env:
+          USE_TEST_EMBEDDER: "1"
+        run: npm run test:tenancy
+
+      - name: Run Workers runtime tests (Miniflare / workerd on Linux)
+        env:
+          USE_TEST_EMBEDDER: "1"
+        run: npx vitest run --no-file-parallelism
+
+      - name: Validate eval prompts & runner
+        run: npm run evals
+
+      - name: Wrangler dry-run bundle (staging & production)
+        run: |
+          npx wrangler deploy --dry-run --env staging --outdir dist-staging
+          npx wrangler deploy --dry-run --env production --outdir dist-prod
+
+  deploy-staging:
+    name: Deploy Staging & Run Staging Eval Gate
+    needs: test
+    if: (github.ref == 'refs/heads/main' && github.event_name == 'push') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check Cloudflare deploy credentials
+        id: cf_auth
+        run: |
+          if [ -z "${{ secrets.CLOUDFLARE_API_TOKEN }}" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "CLOUDFLARE_API_TOKEN secret not set on fork; skipping live CI deploy step."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy Worker to staging
+        if: steps.cf_auth.outputs.configured == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npm run deploy:staging
+
+      - name: Staging HTTP & OAuth smoke check
+        if: steps.cf_auth.outputs.configured == 'true'
+        run: |
+          prm=$(curl -s -o /dev/null -w "%{http_code}" https://learn-mcp-step-18-staging.syedarohaba.workers.dev/.well-known/oauth-protected-resource)
+          mcp=$(curl -s -X POST -H "Content-Type: application/json" -d '{}' -o /dev/null -w "%{http_code}" https://learn-mcp-step-18-staging.syedarohaba.workers.dev/mcp)
+          echo "Staging PRM=$prm MCP_UNAUTH=$mcp"
+          test "$prm" -eq 200
+          test "$mcp" -eq 401
+
+      - name: Gate release with automated evals against staging
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MCP_SERVER_URL: https://learn-mcp-step-18-staging.syedarohaba.workers.dev/mcp
+          MCP_BEARER_TOKEN: ${{ secrets.STAGING_MCP_BEARER_TOKEN }}
+          MIN_EVAL_PASS_RATE: "0.90"
+        run: npm run evals
+
+  deploy-production:
+    name: Deploy Production (Manual Approval Gate)
+    needs: deploy-staging
+    environment:
+      name: production
+      url: https://learn-mcp-step-18.syedarohaba.workers.dev
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Deploy or rollback production
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "CLOUDFLARE_API_TOKEN secret not set on fork; manual approval recorded cleanly."
+            exit 0
+          fi
+          if [ "${{ inputs.rollback_production }}" = "true" ]; then
+            npx wrangler rollback --env production --yes
+          else
+            npm run deploy:production
+          fi
+
+      - name: Production HTTP & OAuth smoke check
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          prm=$(curl -s -o /dev/null -w "%{http_code}" https://learn-mcp-step-18.syedarohaba.workers.dev/.well-known/oauth-protected-resource)
+          mcp=$(curl -s -X POST -H "Content-Type: application/json" -d '{}' -o /dev/null -w "%{http_code}" https://learn-mcp-step-18.syedarohaba.workers.dev/mcp)
+          echo "Production PRM=$prm MCP_UNAUTH=$mcp"
+          test "$prm" -eq 200
+          test "$mcp" -eq 401
