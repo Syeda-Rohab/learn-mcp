@@ -1,0 +1,57 @@
+name: Step 20 Billing and Distribution CI
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "step-20-billing-and-distribution/**"
+      - ".github/workflows/step-20-tests.yml"
+  pull_request:
+    paths:
+      - "step-20-billing-and-distribution/**"
+      - ".github/workflows/step-20-tests.yml"
+
+jobs:
+  verify-step-20:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: step-20-billing-and-distribution
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Architecture boundary check
+        run: npm run check:arch
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run unit, integration, security, tenancy & billing tests
+        env:
+          USE_TEST_EMBEDDER: "1"
+        run: npm run test:tenancy
+
+      - name: Run Workers runtime tests (Miniflare / workerd on Linux)
+        env:
+          USE_TEST_EMBEDDER: "1"
+        run: npm test -- --no-file-parallelism
+
+      - name: Validate baseline eval prompts
+        run: npm run evals
+
+      - name: Validate dashboard eval prompts
+        run: npm run eval:dashboard
+
+      - name: Wrangler deploy bundle dry-run
+        run: npx wrangler deploy --dry-run --outdir dist
