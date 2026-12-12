@@ -593,4 +593,66 @@ describe("Step 21 Capstone: Stockroom Inventory Core + Extras + Tenant Isolation
     }
     expect((await stub.checkAndRecordWrite()).allowed).toBe(false);
   });
+
+  it("keeps local D1 auth migrations (15 tables), forced-RLS Postgres inventory schema, and isolated Vitest config intact", async () => {
+    const rootDir = path.resolve(import.meta.dirname, "../..");
+    const d1MigrationSql = fs.readFileSync(
+      path.join(rootDir, "db/d1-migrations/0001_better_auth.sql"),
+      "utf8",
+    );
+    const { DatabaseSync } = await import("node:sqlite");
+    const sqlite = new DatabaseSync(":memory:");
+    try {
+      sqlite.exec(d1MigrationSql);
+      const rows = sqlite
+        .prepare(`SELECT name FROM sqlite_master WHERE type = 'table'`)
+        .all() as Array<{ name: string }>;
+      const tables = new Set(rows.map((r) => r.name));
+      const expectedAuthTables = [
+        "user",
+        "session",
+        "account",
+        "verification",
+        "jwks",
+        "oauthClient",
+        "oauthResource",
+        "oauthClientResource",
+        "oauthRefreshToken",
+        "oauthAccessToken",
+        "oauthConsent",
+        "oauthClientAssertion",
+        "organization",
+        "member",
+        "invitation",
+      ];
+      for (const table of expectedAuthTables) {
+        expect(tables.has(table), `Missing D1 migration table: ${table}`).toBe(true);
+      }
+    } finally {
+      sqlite.close();
+    }
+
+    const inventorySql = fs.readFileSync(
+      path.join(rootDir, "db/migrations/001_inventory_schema.sql"),
+      "utf8",
+    );
+    for (const pgTable of [
+      "tenants",
+      "company_settings",
+      "suppliers",
+      "products",
+      "stock_movements",
+      "purchase_orders",
+      "purchase_order_items",
+    ]) {
+      expect(inventorySql).toContain(`CREATE TABLE IF NOT EXISTS public.${pgTable}`);
+      expect(inventorySql).toContain(`ALTER TABLE public.${pgTable} ENABLE ROW LEVEL SECURITY;`);
+      expect(inventorySql).toContain(`ALTER TABLE public.${pgTable} FORCE ROW LEVEL SECURITY;`);
+    }
+    expect(inventorySql).toContain("current_setting('app.current_org_id', true)");
+
+    const vitestCfg = fs.readFileSync(path.join(rootDir, "vitest.config.mts"), "utf8");
+    expect(vitestCfg).toContain("remoteBindings: false");
+    expect(vitestCfg).toContain('learn_mcp_step_21_auth: "local-step-21-auth-test-db"');
+  });
 });
