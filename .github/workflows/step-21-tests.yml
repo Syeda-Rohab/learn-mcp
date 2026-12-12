@@ -1,0 +1,50 @@
+name: Step 21 Capstone Inventory CI
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "step-21-capstone-mcp-app/**"
+      - ".github/workflows/step-21-tests.yml"
+  pull_request:
+    paths:
+      - "step-21-capstone-mcp-app/**"
+      - ".github/workflows/step-21-tests.yml"
+
+jobs:
+  verify-step-21:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: step-21-capstone-mcp-app
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Architecture boundary check
+        run: npm run check:arch
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run unit, security & cross-tenant inventory tests
+        run: npm run test:tenancy
+
+      - name: Run Workers runtime tests (Miniflare / workerd on Linux)
+        run: npm test -- --no-file-parallelism
+
+      - name: Validate 25-prompt capstone eval set
+        run: npm run evals
+
+      - name: Wrangler deploy bundle dry-run
+        run: npx wrangler deploy --dry-run --outdir dist

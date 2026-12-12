@@ -1,0 +1,50 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-21",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-12",
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-21.syedarohaba.workers.dev"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      "id": "290040125af94141a64cdd3c6f5bd65f"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "learn_mcp_step_21_auth",
+      "database_name": "learn-mcp-step-21-auth",
+      "database_id": "bd05c40d-9611-4d19-a12f-f4fd885752fb",
+      "remote": true
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "USER_STATE",
+        "class_name": "UserState"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "UserState"
+      ]
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    }
+  }
+}

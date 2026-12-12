@@ -1,0 +1,6 @@
+# Copy this file to .dev.vars (never commit .dev.vars)
+BETTER_AUTH_SECRET=replace-with-32-byte-random-hex
+REQUEST_STATE_HMAC_SECRET=replace-with-32-byte-random-hex
+SHARED_DATABASE_URL=postgresql://app_runtime_step21:password@ep-example.pooler.neon.tech/step21_inventory?sslmode=require
+# Optional dedicated database override if testing an enterprise DB locally
+# ENTERPRISE_DATABASE_URL=postgresql://app_runtime_step21:password@ep-example.pooler.neon.tech/step21_inventory?sslmode=require
